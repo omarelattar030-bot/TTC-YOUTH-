@@ -1,1 +1,91 @@
-
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استبيان نادي التوفيقية للتنس</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,sans-serif;background:#0f5c4a;color:#14332b;line-height:1.7}
+header,form,#done{max-width:560px;margin:auto;padding:20px}
+header{color:#fff;text-align:center}
+h1{font-size:2rem;font-weight:900;margin:8px 0;line-height:1.4}
+.court{height:120px;border:3px solid #fff;background:linear-gradient(#fff,#fff) center/3px 100% no-repeat #c8603c;position:relative;overflow:hidden}
+.ball{position:absolute;width:28px;height:28px;border-radius:50%;background:#dcf23c;right:8%;top:60%;animation:rally 2s ease-in-out infinite alternate}
+@keyframes rally{50%{top:8%}100%{right:85%;top:60%}}
+fieldset,.q{background:#fff;border:0;border-radius:14px;padding:16px;margin:0 0 14px;display:block}
+legend{float:right;width:100%;font-weight:900;padding:0}
+legend+*{clear:both}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts input{position:absolute;opacity:0}
+.opts span{display:block;min-width:42px;text-align:center;padding:6px 14px;border:2px solid #0f5c4a;border-radius:30px;cursor:pointer;transition:.15s}
+.opts input:checked+span{background:#dcf23c;transform:scale(1.05)}
+.opts input:focus-visible+span{outline:3px solid #c8603c}
+.q{font-weight:900}
+textarea{width:100%;font:inherit;padding:10px;margin-top:8px;border:2px solid #cddbd6;border-radius:10px}
+button{width:100%;font:900 1.2rem Cairo,sans-serif;padding:14px;border:0;border-radius:40px;background:#dcf23c;color:#14332b;cursor:pointer}
+#msg,#done{color:#fff;text-align:center}
+@media (prefers-reduced-motion:reduce){.ball{animation:none}}
+#team{max-width:560px;margin:auto;padding:20px;text-align:center}
+#team h2{color:#fff}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
+.card img{width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #dcf23c}
+.card h3{margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="لوجو النادي" width="110" onerror="this.remove()">
+  <div class="court" aria-hidden="true"><i class="ball"></i></div>
+  <h1>نادي التوفيقية للتنس</h1>
+  <p>أهلاً بيك في بيتك التاني 🤍 رأيك يفرق عشان النادي يبقى أحسن للكبار والصغيرين. ١٠ أسئلة، ومش لازم تكتب اسمك.</p>
+</header>
+<form id="f"></form>
+<div id="done" hidden><h1>رأيك وصل 🎾</h1><p>شكراً على وقتك.</p></div>
+<section id="team"></section>
+<script>
+// المرشحين: لإضافة صورة اكتب اسم ملفها في photo
+const ADULTS = [
+  { photo: 'c1.jpg', name: 'أحمد شريف راشد', role: 'رئيس مجلس الشباب', bio: 'خريج كلية النقل الدولي واللوجستيات بالأكاديمية العربية للعلوم والتكنولوجيا والنقل البحري، ويعمل في البنك الأهلي المصري' },
+  { name: 'عبدالرحمن محمد حيده', role: 'نائب رئيس مجلس الشباب' },
+  { name: 'عمر عصام أنور', role: 'أمين السر' },
+  { name: 'محمد أحمد محمد جمال', role: 'أمين السر' }
+];
+const JUNIORS = ['عدنان هيثم إبراهيم','خديجة محمد عبدالغني','يحيى محمود ضوي','عمر خالد حيده','أحمد حاتم حيده','آدم عبدالله داوود','نور الدين محمد سليم','ريتال أحمد زكي','يارا حسن النمر','يس محمد صبحي','چُمانة أحمد مصطفى'].map(name => ({ name }));
+const card = c => `<article class="card">${c.photo ? `<img src="${c.photo}" alt="${c.name}" onerror="this.remove()">` : ''}<h3>${c.name}</h3>${c.role ? `<p>${c.role}</p>` : ''}${c.bio ? `<p>${c.bio}</p>` : ''}</article>`;
+document.getElementById('team').innerHTML =
+  '<h2>🏆 مرشحين فوق السن</h2>' + ADULTS.map(card).join('') +
+  '<h2>🌟 مرشحين تحت السن</h2>' + JUNIORS.map(card).join('');
+const URL_ = 'https://script.google.com/macros/s/AKfycbxNfVZUkE4qn21vsPpI-qFtzod5uJPqSkYxuYnWuo97D23YXVAi63bEBdJ7NzbU9YKK/exec';
+const $ = id => document.getElementById(id);
+const pick = (name, title, list, type = 'radio') =>
+  `<fieldset><legend>${title}</legend><div class="opts">${list.map(o => `<label><input type="${type}" name="${name}" value="${o}"><span>${o}</span></label>`).join('')}</div></fieldset>`;
+const text = (name, title) => `<label class="q">${title}<textarea name="${name}" rows="2" maxlength="1000"></textarea></label>`;
+const items = ['النادي بشكل عام','الملاعب','المدربين','المواعيد','الأسعار','النظافة','الكافيتريا'];
+$('f').innerHTML =
+  pick('who', '👤 إنت مين في النادي؟', ['عضو','غير عضو','مدرب أو إداري']) +
+  pick('age', '🎂 سنك كام؟', ['أقل من ١٢','١٢–١٧','١٨–٢٩','٣٠–٤٤','٤٥ أو أكثر']) +
+  text('love', '❤️ إيه أكتر حاجة بتحبها في النادي؟') +
+  pick('play', '🎾 بتلعب أو بتتمرن إيه؟', ['تنس','كورة قدم','سباحة','جيم','بادل','رياضة أخرى','مش بلعب، باجي بس'], 'checkbox') +
+  pick('keep', '⭐ إيه اللي محتاجين نحافظ عليه؟', ['الملاعب','المدربين','المواعيد','الأسعار','النظافة','الكافيتريا','جو النادي والأمان','الأنشطة والفعاليات','الخدمات العامة'], 'checkbox') +
+  '<p style="color:#fff">قيّم من ١ (ضعيف) لـ ٥ (ممتاز)</p>' +
+  items.map((t, i) => pick('r' + i, ['🏠','🟧','🧢','🕒','💰','🧹','☕'][i] + ' ' + t, ['١','٢','٣','٤','٥'])).join('') +
+  text('notes', '📝 أي ملاحظات على تقييمك؟') +
+  text('ideas', '💡 اقتراحاتك لأفكار أو أنشطة جديدة') +
+  text('council', '🤝 إيه رأيك في مجلس إدارة للشباب بالتنسيق مع اللجان ومجلس الإدارة؟') +
+  text('contact', '📞 اسمك وموبايلك (اختياري). لو أقل من ١٨ سنة اكتب رقم ولي أمرك بعد ما تستأذنه') +
+  '<button>ابعت رأيي</button><p id="msg" role="status"></p>';
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button');
+  b.disabled = true; $('msg').textContent = 'جاري الإرسال...';
+  try {
+    const r = await fetch(URL_, { method: 'POST', body: new URLSearchParams(new FormData(e.target)) });
+    if ((await r.text()) !== 'ok') throw 0;
+    e.target.hidden = true; $('done').hidden = false; scrollTo(0, 0);
+  } catch { b.disabled = false; $('msg').textContent = 'ردك ماتأكدش، اتأكد من النت وجرب تاني'; }
+});
+</script>
+</body>
+</html>
